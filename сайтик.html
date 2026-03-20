@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Сервис опросов — задай вопрос и получи ответ</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+        }
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 0;
+            min-height: 100vh;
+            padding: 24px 16px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .container {
+            max-width: 700px;
+            width: 100%;
+            margin: 0 auto;
+        }
+        .card {
+            background: white;
+            border-radius: 32px;
+            box-shadow: 0 20px 25px -12px rgba(0,0,0,0.2);
+            padding: 32px;
+            transition: all 0.3s;
+        }
+        h1 {
+            font-size: 2rem;
+            margin-top: 0;
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+        .sub {
+            color: #666;
+            border-left: 3px solid #667eea;
+            padding-left: 12px;
+            margin-bottom: 28px;
+            font-size: 0.95rem;
+        }
+        label {
+            font-weight: 600;
+            display: block;
+            margin-top: 20px;
+            margin-bottom: 8px;
+            color: #333;
+        }
+        input, textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: 0.2s;
+            font-family: inherit;
+        }
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102,126,234,0.1);
+        }
+        .options-group {
+            background: #f8f9ff;
+            padding: 20px;
+            border-radius: 20px;
+            margin: 12px 0 8px;
+            border: 1px solid #e9ecef;
+        }
+        .option-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 12px;
+            align-items: center;
+        }
+        .option-row input {
+            flex: 1;
+            margin-bottom: 0;
+        }
+        .remove-option {
+            background: #ff4757;
+            color: white;
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+        .remove-option:hover {
+            background: #ff3838;
+            transform: scale(1.05);
+        }
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 20px;
+            width: 100%;
+        }
+        button.secondary {
+            background: #f1f3f5;
+            color: #495057;
+            border: 1px solid #dee2e6;
+        }
+        button.secondary:hover {
+            background: #e9ecef;
+            transform: translateY(-2px);
+        }
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        .link-box {
+            background: linear-gradient(135deg, #f8f9ff 0%, #ffffff 100%);
+            padding: 16px;
+            border-radius: 16px;
+            word-break: break-all;
+            font-family: monospace;
+            font-size: 0.85rem;
+            margin: 16px 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            border: 1px solid #e0e0e0;
+        }
+        .copy-btn {
+            background: #28a745;
+            padding: 8px 20px;
+            width: auto;
+            margin: 0;
+            font-size: 0.85rem;
+        }
+        .copy-btn:hover {
+            background: #218838;
+        }
+        .answer-badge {
+            background: #e7f3ff;
+            padding: 12px 16px;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            margin: 8px 0;
+            font-weight: 500;
+        }
+        .response-item {
+            background: #ffffff;
+            border: 1px solid #e9ecef;
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 12px;
+            transition: 0.2s;
+        }
+        .response-item:hover {
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        .response-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.75rem;
+            color: #6c757d;
+            margin-bottom: 8px;
+            border-bottom: 1px dashed #e9ecef;
+            padding-bottom: 6px;
+        }
+        hr {
+            margin: 24px 0;
+            border: none;
+            border-top: 2px solid #f0f0f0;
+        }
+        .flex-between {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .warning {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 12px 16px;
+            border-radius: 12px;
+            margin-top: 16px;
+            font-size: 0.85rem;
+            color: #856404;
+        }
+        .success {
+            background: #d4edda;
+            border-left: 4px solid #28a745;
+            color: #155724;
+        }
+        .stats-grid {
+            display: grid;
+            gap: 12px;
+            margin: 20px 0;
+        }
+        .stat-bar {
+            background: #e9ecef;
+            border-radius: 20px;
+            overflow: hidden;
+            height: 40px;
+            position: relative;
+        }
+        .stat-fill {
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 12px;
+            color: white;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: width 0.5s ease;
+        }
+        .mode-selector {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+        .mode-btn {
+            flex: 1;
+            background: #f1f3f5;
+            color: #495057;
+            margin-top: 0;
+            text-align: center;
+        }
+        .mode-active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        footer {
+            text-align: center;
+            font-size: 0.75rem;
+            color: rgba(255,255,255,0.8);
+            margin-top: 24px;
+        }
+        @media (max-width: 550px) {
+            .card {
+                padding: 20px;
+            }
+            h1 {
+                font-size: 1.5rem;
+            }
+        }
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            background: #667eea;
+            color: white;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            margin-left: 8px;
+        }
+    </style>
+</head>
+<body>
+<div class="container" id="app"></div>
+<footer>
+    💡 Все данные сохраняются в вашем браузере<br>
+    🔗 Работает на GitHub Pages и любом хостинге
+</footer>
+
+<script>
+    // --- Хранилище: ключи в localStorage ---
+    const STORAGE_POLLS = "github_polls_data";
+    const STORAGE_LAST_ID = "github_polls_lastId";
+
+    function getPolls() {
+        const raw = localStorage.getItem(STORAGE_POLLS);
+        if (!raw) return {};
+        try {
+            return JSON.parse(raw);
+        } catch(e) { return {}; }
+    }
+
+    function savePolls(polls) {
+        localStorage.setItem(STORAGE_POLLS, JSON.stringify(polls));
+    }
+
+    function getLastId() {
+        const val = localStorage.getItem(STORAGE_LAST_ID);
+        return val ? parseInt(val, 10) : 0;
+    }
+
+    function setLastId(val) {
+        localStorage.setItem(STORAGE_LAST_ID, val.toString());
+    }
+
+    function createPoll(question, optionsArray) {
+        const polls = getPolls();
+        const newId = getLastId() + 1;
+        const pollId = newId.toString();
+        polls[pollId] = {
+            id: pollId,
+            question: question.trim(),
+            options: optionsArray.map(opt => opt.trim()).filter(opt => opt !== ""),
+            createdAt: Date.now(),
+            responses: []
+        };
+        savePolls(polls);
+        setLastId(newId);
+        return pollId;
+    }
+
+    function addResponse(pollId, answerText, respondentId = null) {
+        const polls = getPolls();
+        if (!polls[pollId]) return false;
+        let rid = respondentId;
+        if (!rid) {
+            rid = 'resp_' + Date.now() + '_' + Math.random().toString(36).substring(2, 8);
+        }
+        const already = polls[pollId].responses.find(r => r.respondentId === rid);
+        if (already) return false;
+        
+        polls[pollId].responses.push({
+            respondentId: rid,
+            answerText: answerText,
+            timestamp: Date.now(),
+            userAgent: navigator.userAgent.substring(0, 100)
+        });
+        savePolls(polls);
+        return true;
+    }
+
+    function getPoll(pollId) {
+        const polls = getPolls();
+        return polls[pollId] || null;
+    }
+
+    function getRespondentDeviceId() {
+        let deviceId = localStorage.getItem("respondent_device_id");
+        if (!deviceId) {
+            deviceId = "dev_" + Date.now() + "_" + Math.random().toString(36).substring(2, 10);
+            localStorage.setItem("respondent_device_id", deviceId);
+        }
+        return deviceId;
+    }
+
+    function deletePoll(pollId) {
+        const polls = getPolls();
+        if (polls[pollId]) {
+            delete polls[pollId];
+            savePolls(polls);
+            return true;
+        }
+        return false;
+    }
+
+    // Роутинг
+    function parseRoute() {
+        const hash = window.location.hash.substring(1);
+        if (hash.startsWith("poll/")) {
+            const id = hash.split("/")[1];
+            if (id) return { view: "poll", pollId: id };
+        } else if (hash.startsWith("results/")) {
+            const id = hash.split("/")[1];
+            if (id) return { view: "results", pollId: id };
+        } else if (hash === "create" || hash === "") {
+            return { view: "create", pollId: null };
+        }
+        return { view: "create", pollId: null };
+    }
+
+    function setRoute(view, pollId = null) {
+        let newHash = "";
+        if (view === "create") newHash = "create";
+        else if (view === "poll" && pollId) newHash = `poll/${pollId}`;
+        else if (view === "results" && pollId) newHash = `results/${pollId}`;
+        else newHash = "create";
+        window.location.hash = newHash;
+    }
+
+    function escapeHtml(str) {
+        if (!str) return '';
+        const div = document.createElement('div');
+        div.textContent = str;
+        return div.innerHTML;
+    }
+
+    // Рендер страницы создания
+    function renderCreateForm(container) {
+        container.innerHTML = `
+            <div class="card">
+                <h1>📊 Создайте опрос</h1>
+                <div class="sub">Получите ссылку, отправьте друзьям и узнайте их мнение</div>
+                
+                <label>📝 Ваш вопрос:</label>
+                <textarea id="questionInput" rows="2" placeholder="Например: Куда пойдём на выходных?"></textarea>
+                
+                <label>✨ Варианты ответов (минимум 2):</label>
+                <div class="options-group" id="optionsGroup">
+                    <div class="option-row">
+                        <input type="text" class="opt-input" placeholder="Вариант 1" value="В парк">
+                        <button class="remove-option" onclick="this.parentElement.remove()">✕</button>
+                    </div>
+                    <div class="option-row">
+                        <input type="text" class="opt-input" placeholder="Вариант 2" value="В кино">
+                        <button class="remove-option" onclick="this.parentElement.remove()">✕</button>
+                    </div>
+                </div>
+                <button id="addOptionBtn" class="secondary" style="margin-top:8px">➕ Добавить вариант</button>
+                
+                <button id="createPollBtn">🚀 Создать опрос</button>
+                <div id="createdLinkArea"></div>
+                
+                <hr>
+                <div style="margin-top: 16px;">
+                    <h3>📋 Ваши активные опросы</h3>
+                    <div id="myPollsList"></div>
+                </div>
+            </div>
+        `;
+
+        // Добавление варианта
+        document.getElementById("addOptionBtn").addEventListener("click", () => {
+            const group = document.getElementById("optionsGroup");
+            const newRow = document.createElement("div");
+            newRow.className = "option-row";
+            newRow.innerHTML = `
+                <input type="text" class="opt-input" placeholder="Новый вариант">
+                <button class="remove-option" onclick="this.parentElement.remove()">✕</button>
+            `;
+            group.appendChild(newRow);
+        });
+
+        // Создание опроса
+        document.getElementById("createPollBtn").addEventListener("click", () => {
+            const question = document.getElementById("questionInput").value;
+            const optInputs = document.querySelectorAll("#optionsGroup .opt-input");
+            let options = Array.from(optInputs).map(inp => inp.value);
+            options = options.filter(opt => opt.trim() !== "");
+            
+            if (!question.trim()) {
+                alert("Введите вопрос");
+                return;
+            }
+            if (options.length < 2) {
+                alert("Добавьте минимум 2 варианта ответа");
+                return;
+            }
+            
+            const pollId = createPoll(question, options);
+            const baseUrl = window.location.href.split('#')[0];
+            const answerLink = `${baseUrl}#poll/${pollId}`;
+            const resultsLink = `${baseUrl}#results/${pollId}`;
+            
+            const area = document.getElementById("createdLinkArea");
+            area.innerHTML = `
+                <div class="link-box">
+                    <div style="flex:1">
+                        <strong>🔗 Ссылка для ответа:</strong><br>
+                        <small style="word-break:break-word;">${answerLink}</small>
+                    </div>
+                    <button class="copy-btn" data-clip="${answerLink}">Копировать</button>
+                </div>
+                <div class="link-box">
+                    <div style="flex:1">
+                        <strong>📊 Ссылка для результатов:</strong><br>
+                        <small style="word-break:break-word;">${resultsLink}</small>
+                    </div>
+                    <button class="copy-btn" data-clip="${resultsLink}">Копировать</button>
+                </div>
+                <button id="gotoResults" class="secondary">Посмотреть результаты сейчас</button>
+            `;
+            
+            document.querySelectorAll(".copy-btn").forEach(btn => {
+                btn.addEventListener("click", (e) => {
+                    const text = btn.getAttribute("data-clip");
+                    navigator.clipboard.writeText(text);
+                    const originalText = btn.textContent;
+                    btn.textContent = "✓ Скопировано!";
+                    setTimeout(() => { btn.textContent = originalText; }, 1500);
+                });
+            });
+            
+            document.getElementById("gotoResults")?.addEventListener("click", () => {
+                setRoute("results", pollId);
+                render();
+            });
+            
+            renderMyPolls();
+        });
+        
+        renderMyPolls();
+    }
+    
+    function renderMyPolls() {
+        const polls = getPolls();
+        const container = document.getElementById("myPollsList");
+        if (!container) return;
+        
+        const pollList = Object.values(polls).sort((a,b) => b.createdAt - a.createdAt);
+        if (pollList.length === 0) {
+            container.innerHTML = '<div class="warning">У вас пока нет созданных опросов</div>';
+            return;
+        }
+        
+        container.innerHTML = pollList.map(poll => `
+            <div class="response-item" style="margin-bottom:12px;">
+                <div class="flex-between">
+                    <strong>${escapeHtml(poll.question)}</strong>
+                    <span class="badge">${poll.responses.length} ответов</span>
+                </div>
+                <div style="font-size:0.8rem; color:#666; margin-top:8px;">
+                    Создан: ${new Date(poll.createdAt).toLocaleDateString()}
+                </div>
+                <div style="margin-top:12px; display:flex; gap:8px;">
+                    <button class="secondary" style="margin:0; padding:6px 12px; width:auto;" onclick="window.viewPollResults('${poll.id}')">📊 Результаты</button>
+                    <button class="secondary" style="margin:0; padding:6px 12px; width:auto;" onclick="window.copyAnswerLink('${poll.id}')">🔗 Ссылка</button>
+                </div>
+            </div>
+        `).join('');
+    }
+    
+    window.copyAnswerLink = function(pollId) {
+        const baseUrl = window.location.href.split('#')[0];
+        const link = `${baseUrl}#poll/${pollId}`;
+        navigator.clipboard.writeText(link);
+        alert("Ссылка для ответа скопирована!");
+    };
+    
+    window.viewPollResults = function(pollId) {
+        setRoute("results", pollId);
+        render();
+    };
+    
+    // Страница опроса
+    function renderPollPage(container, pollId) {
+        const poll = getPoll(pollId);
+        if (!poll) {
+            container.innerHTML = `<div class="card"><h2>❌ Опрос не найден</h2><button class="secondary" onclick="window.location.hash='create'">Создать новый опрос</button></div>`;
+            return;
+        }
+        
+        const deviceId = getRespondentDeviceId();
+        const alreadyResponded = poll.responses.some(r => r.respondentId === deviceId);
+        
+        let content = `<div class="card"><h2>📋 Опрос</h2>`;
+        
+        if (alreadyResponded) {
+            content += `
+                <div class="warning success" style="background:#d4edda;">✅ Вы уже ответили на этот опрос. Спасибо за участие!</div>
+                <div class="stats-grid">
+                    <h3>Результаты на данный момент:</h3>
+            `;
+            const stats = {};
+            poll.options.forEach(opt => { stats[opt] = 0; });
+            poll.responses.forEach(resp => {
+                stats[resp.answerText] = (stats[resp.answerText] || 0) + 1;
+            });
+            const total = poll.responses.length;
+            poll.options.forEach(opt => {
+                const count = stats[opt] || 0;
+                const percent = total ? Math.round((count/total)*100) : 0;
+                content += `
+                    <div>
+                        <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+                            <span>${escapeHtml(opt)}</span>
+                            <span>${count} (${percent}%)</span>
+                        </div>
+                        <div class="stat-bar">
+                            <div class="stat-fill" style="width: ${percent}%;">${percent > 15 ? percent+'%' : ''}</div>
+                        </div>
+                    </div>
+                `;
+            });
+            content += `</div><button class="secondary" id="backHome">← На главную</button></div>`;
+            container.innerHTML = content;
+            document.getElementById("backHome")?.addEventListener("click", () => setRoute("create"));
+            return;
+        }
+        
+        content += `
+            <div style="font-size:1.2rem; font-weight:600; margin:16px 0; padding:12px; background:#f8f9ff; border-radius:12px;">
+                ${escapeHtml(poll.question)}
+            </div>
+            <div class="stats-grid" id="optionsList"></div>
+            <button id="submitAnswerBtn" style="margin-top:16px">📨 Отправить ответ</button>
+            <div id="submitMsg"></div>
+            <button class="secondary" id="backHome" style="margin-top:12px">← На главную</button>
+        </div>`;
+        
+        container.innerHTML = content;
+        
+        const optionsContainer = document.getElementById("optionsList");
+        poll.options.forEach(opt => {
+            const btn = document.createElement("button");
+            btn.textContent = opt;
+            btn.className = "secondary";
+            btn.style.margin = "8px";
+            btn.style.width = "calc(50% - 16px)";
+            btn.style.display = "inline-block";
+            btn.onclick = () => {
+                document.querySelectorAll('#optionsList button').forEach(b => b.classList.remove('mode-active'));
+                btn.classList.add('mode-active');
+                btn.selectedValue = opt;
+            };
+            optionsContainer.appendChild(btn);
+        });
+        
+        document.getElementById("submitAnswerBtn").addEventListener("click", () => {
+            const selected = document.querySelector('#optionsList button.mode-active');
+            if (!selected) {
+                document.getElementById("submitMsg").innerHTML = '<div class="warning">⚠️ Выберите один из вариантов</div>';
+                return;
+            }
+            const answerValue = selected.textContent;
+            const success = addResponse(pollId, answerValue, deviceId);
+            if (success) {
+                document.getElementById("submitMsg").innerHTML = '<div class="success" style="padding:12px; border-radius:12px;">✅ Ответ принят! Спасибо.</div>';
+                setTimeout(() => {
+                    setRoute("create");
+                    render();
+                }, 1500);
+            } else {
+                document.getElementById("submitMsg").innerHTML = '<div class="warning">❌ Ошибка или вы уже отвечали</div>';
+            }
+        });
+        
+        document.getElementById("backHome")?.addEventListener("click", () => setRoute("create"));
+    }
+    
+    // Страница результатов
+    function renderResultsPage(container, pollId) {
+        const poll = getPoll(pollId);
+        if (!poll) {
+            container.innerHTML = `<div class="card"><h2>❌ Опрос не найден</h2><button class="secondary" onclick="window.location.hash='create'">Создать новый</button></div>`;
+            return;
+        }
+        
+        const responses = poll.responses || [];
+        const stats = {};
+        poll.options.forEach(opt => { stats[opt] = 0; });
+        responses.forEach(resp => {
+            const ans = resp.answerText;
+            if (stats[ans] !== undefined) stats[ans]++;
+            else stats[ans] = 1;
+        });
+        
+        const total = responses.length;
+        
+        let html = `<div class="card">
+            <div class="flex-between">
+                <h2>📊 Результаты опроса</h2>
+                <div>
+                    <button id="deletePollBtn" class="secondary" style="background:#dc3545; color:white; width:auto; margin-right:8px;">🗑 Удалить</button>
+                    <button id="refreshResults" class="secondary" style="width:auto;">🔄 Обновить</button>
+                </div>
+            </div>
+            <div style="font-size:1.1rem; font-weight:500; margin:16px 0;">${escapeHtml(poll.question)}</div>
+            <div class="stats-grid">
+                <h3>Статистика (всего ответов: ${total})</h3>`;
+        
+        poll.options.forEach(opt => {
+            const count = stats[opt] || 0;
+            const percent = total ? Math.round((count/total)*100) : 0;
+            html += `
+                <div>
+                    <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+                        <span><strong>${escapeHtml(opt)}</strong></span>
+                        <span>${count} (${percent}%)</span>
+                    </div>
+                    <div class="stat-bar">
+                        <div class="stat-fill" style="width: ${percent}%;">${percent > 15 ? percent+'%' : ''}</div>
+                    </div>
+                </div>
+            `;
+        });
+        
+        if (responses.length > 0) {
+            html += `<hr><h3>📝 Подробные ответы:</h3>`;
+            responses.slice().reverse().forEach((resp, idx) => {
+                const date = new Date(resp.timestamp).toLocaleString();
+                html += `
+                    <div class="response-item">
+                        <div class="response-header">
+                            <span>👤 ${resp.respondentId.substring(0,15)}...</span>
+                            <span>🕒 ${date}</span>
+                        </div>
+                        <div><strong>Ответ:</strong> ${escapeHtml(resp.answerText)}</div>
+                    </div>
+                `;
+            });
+        } else {
+            html += `<div class="warning">Пока никто не ответил. Отправьте ссылку для ответа!</div>`;
+        }
+        
+        html += `
+            <div style="margin-top:24px; display:flex; gap:12px; flex-wrap:wrap;">
+                <button id="shareAnswerLink" class="secondary">🔗 Скопировать ссылку для ответа</button>
+                <button id="backToCreate" class="secondary">➕ Создать новый опрос</button>
+            </div>
+        </div>`;
+        
+        container.innerHTML = html;
+        
+        document.getElementById("refreshResults")?.addEventListener("click", () => renderResultsPage(container, pollId));
+        document.getElementById("shareAnswerLink")?.addEventListener("click", () => {
+            const base = window.location.href.split('#')[0];
+            const link = `${base}#poll/${pollId}`;
+            navigator.clipboard.writeText(link);
+            alert("Ссылка для ответа скопирована!");
+        });
+        document.getElementById("backToCreate")?.addEventListener("click", () => setRoute("create"));
+        document.getElementById("deletePollBtn")?.addEventListener("click", () => {
+            if (confirm("Удалить этот опрос и все ответы? Отменить действие будет невозможно.")) {
+                deletePoll(pollId);
+                setRoute("create");
+                render();
+            }
+        });
+    }
+    
+    function render() {
+        const route = parseRoute();
+        const app = document.getElementById("app");
+        if (!app) return;
+        
+        if (route.view === "create") {
+            renderCreateForm(app);
+        } else if (route.view === "poll" && route.pollId) {
+            renderPollPage(app, route.pollId);
+        } else if (route.view === "results" && route.pollId) {
+            renderResultsPage(app, route.pollId);
+        } else {
+            renderCreateForm(app);
+        }
+    }
+    
+    window.addEventListener("hashchange", render);
+    render();
+</script>
+</body>
+</html>
